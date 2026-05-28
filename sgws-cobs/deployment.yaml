@@ -1,0 +1,63 @@
+name: supply-chain-testing-v1
+version: v1alpha
+type: lens
+tags:
+  - Tier.Generated
+  - SemanticModelAgent
+description: |
+  The supply-chain-testing-v1 lens provides stakeholders with a comprehensive view of the entire supply chain, integrating critical data on inventory levels, warehouse performance, and fulfillment logistics. By unifying information across various entities such as orders, shipments, and delivery locations, this lens enables proactive decision-making and enhances operational efficiency. The inclusion of geospatial data facilitates lead-time analysis, allowing businesses to optimize stock availability and improve delivery reliability, ultimately driving better customer satisfaction and reducing costs.
+layer: user
+owner: manpreetsingh
+workspace: public
+lens:
+  compute: runnable-default
+  runAsUser: manpreetsingh
+  secrets:
+    - name: githubrepo
+      allKeys: true
+  source:
+    type: minerva
+    name: minervac
+    catalog: icebase
+  repo:
+    url: https://github.com/sunnysnowflake02-cell/us-nrc-demo
+    lensBaseDir: us-nrc-demo/sgws-cobs/model
+    syncFlags:
+      - --ref=main
+  api:
+    logLevel: info
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  router:
+    logLevel: info
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  worker:
+    logLevel: info
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  metric:
+    logLevel: info
+    replicas: 1
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 200m
+        memory: 512Mi

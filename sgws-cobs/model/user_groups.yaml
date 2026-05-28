@@ -1,0 +1,39 @@
+user_groups:
+  - name: masking_redacted
+    api_scopes:
+      - meta
+      - data
+      - graphql
+      - jobs
+      - source
+    includes: '*'
+  - name: warehouse_performance_users
+    api_scopes:
+      - meta
+      - data
+      - graphql
+      - jobs
+      - source
+    includes:
+      - users:id:warehouse_ops_user_1
+      - users:id:warehouse_ops_user_2
+  - name: inventory_management_users
+    api_scopes:
+      - meta
+      - data
+      - graphql
+      - jobs
+      - source
+    includes:
+      - users:id:inventory_manager_1
+      - users:id:inventory_manager_2
+  - name: shipment_tracking_users
+    api_scopes:
+      - meta
+      - data
+      - graphql
+      - jobs
+      - source
+    includes:
+      - users:id:shipment_tracker_1
+      - users:id:shipment_tracker_2

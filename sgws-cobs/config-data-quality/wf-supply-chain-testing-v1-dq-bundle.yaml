@@ -1,0 +1,73 @@
+name: wf-supply-chain-testing-v1-dq-bundle
+version: v1
+type: workflow
+tags:
+  - Quality.BusinessRule
+  - Tier.Generated
+  - SemanticModelAgent
+description: |
+  Consolidated business-rule data quality checks for this lens. One workflow;
+  multiple source datasets under stackSpec.inputs.
+workspace: public
+workflow:
+  dag:
+    - name: supply-chain-testing-v1-dq-bundle
+      description: |
+        Consolidated DQ checks for approved steward rules (multi-table).
+      title: Consolidated business validation checks
+      spec:
+        stack: soda+python:1.0
+        logLevel: INFO
+        compute: runnable-default
+        resources:
+          requests:
+            cpu: 500m
+            memory: 256Mi
+          limits:
+            cpu: 1000m
+            memory: 512Mi
+        stackSpec:
+          inputs:
+            - dataset: dataos://icebase:supply_chain/inventory
+              options:
+                engine: minerva
+                clusterName: minervac
+              checks:
+                - row_count > 0:
+                    attributes:
+                      category: Freshness
+                      description: "Table must have data"
+                - failed rows:
+                    name: quantity_check_stock_reorder
+                    fail condition: quantity_in_stock <= reorder_qty
+                    attributes:
+                      category: Completeness
+                      description: "This check ensures that inventory levels are sufficient to meet demand. If quantity_in_stock is less than reorder_qty, it indicates a stockout risk, which is critical for maintaining operational health."
+              profile:
+                columns:
+                  - "*"
+
+            - dataset: dataos://icebase:supply_chain/shipments
+              options:
+                engine: minerva
+                clusterName: minervac
+              checks:
+                - row_count > 0:
+                    attributes:
+                      category: Freshness
+                      description: "Table must have data"
+                - failed rows:
+                    name: expected_delivery_date_future
+                    fail condition: TRY_CAST(expected_delivery_date AS DATE) < CURRENT_DATE
+                    attributes:
+                      category: Freshness
+                      description: "The expected delivery date should always be in the future to ensure accurate logistics planning. Given the sample rows, any past dates could indicate data entry errors or issues with shipment tracking."
+                - failed rows:
+                    name: on_time_delivery_check
+                    fail condition: status = 'delivered' AND on_time_delivery = false
+                    attributes:
+                      category: Validity
+                      description: "To maintain reliability in fulfillment logistics, all delivered shipments should have the on_time_delivery flag set to true. This ensures that performance metrics reflect actual delivery reliability."
+              profile:
+                columns:
+                  - "*"

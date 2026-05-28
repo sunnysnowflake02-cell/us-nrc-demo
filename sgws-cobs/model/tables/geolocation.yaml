@@ -1,0 +1,34 @@
+tables:
+  - name: geolocation
+    title: Geolocation Data
+    sql: {{ load_sql('geolocation') }}
+    description: Geolocation data for delivery addresses and warehouses.
+    public: true
+    dimensions:
+      - name: zip_code
+        description: The zip code associated with the location.
+        type: string
+        column: zip_code
+        primary_key: true
+        public: true
+        meta:
+          secure:
+            func: redact
+            user_groups:
+              includes:
+                - masking_redacted
+      - name: latitude
+        description: The latitude of the geolocation.
+        type: number
+        column: latitude
+        public: true
+      - name: longitude
+        description: The longitude of the geolocation.
+        type: number
+        column: longitude
+        public: true
+    measures:
+      - name: row_count
+        description: Distinct rows at natural grain (count distinct on primary key column).
+        type: count
+        sql: "{TABLE.zip_code}"
